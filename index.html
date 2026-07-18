@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="The work of Oxford-based artist Sofia Sharomazova.">
+    <title>Sofia Sharomazova | Artist</title>
+
+    <!-- Existing core font choices retained. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Manrope:wght@500;600;700&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Sampled from the dominant red in the supplied portrait artwork. */
+            --accent: #e73324;
+            --accent-dark: #b8261c;
+            --black: #000000;
+            --ink: #090909;
+            --panel: #11100f;
+            --panel-raised: #181614;
+            --white: #f8f6f2;
+            --muted: #b9b4ae;
+            --line: rgba(248, 246, 242, 0.22);
+            --accent-line: rgba(231, 51, 36, 0.46);
+            --gutter: clamp(1rem, 3.2vw, 3.5rem);
+            --content: 100rem;
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --header: "Manrope", sans-serif;
+            --display: "Space Grotesk", sans-serif;
+            --body: "Inter", sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html {
+            background: var(--black);
+            color-scheme: dark;
+            scroll-padding-top: 1rem;
+        }
+
+        body {
+            margin: 0;
+            min-width: 20rem;
+            overflow-x: hidden;
+            background: var(--black);
+            color: var(--white);
+            font-family: var(--body);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        body.is-locked { overflow: hidden; }
+
+        button, input, select, textarea { font: inherit; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button { color: inherit; }
+        img { display: block; max-width: 100%; }
+        a { color: inherit; }
+        [hidden] { display: none !important; }
+
+        ::selection { background: var(--accent); color: var(--black); }
+        ::-webkit-scrollbar { width: 0.5rem; height: 0.5rem; }
+        ::-webkit-scrollbar-track { background: var(--black); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+        :focus-visible {
+            outline: 2px solid var(--white);
+            outline-offset: 4px;
+        }
+
+        .skip-link {
+            position: fixed;
+            z-index: 2000;
+            top: 0.75rem;
+            left: 0.75rem;
+            padding: 0.8rem 1rem;
+            background: var(--white);
+            color: var(--black);
+            font: 700 0.75rem/1 var(--header);
+            text-transform: uppercase;
+            transform: translateY(-180%);
+        }
+
+        .skip-link:focus { transform: translateY(0); }
+
+        .eyebrow,
+        .field-label,
+        .meta-label {
+            margin: 0;
+            color: var(--accent);
+            font: 700 0.69rem/1.35 var(--header);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .button {
+            min-height: 3rem;
+            border: 1px solid var(--accent);
+            border-radius: 0;
+            padding: 0.85rem 1.15rem;
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            font: 700 0.73rem/1 var(--header);
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+        }
+
+        .button:hover,
+        .button:focus-visible,
+        .button[aria-pressed="true"] {
+            background: var(--accent);
+            color: var(--black);
+        }
+
+        .button--solid { background: var(--accent); color: var(--black); }
+        .button--solid:hover { background: var(--white); border-color: var(--white); }
+        .button--quiet { border-color: var(--line); color: var(--white); }
+        .button--danger { border-color: #ff6a5e; color: #ff8d84; }
+        .button--danger:hover { background: #ff6a5e; border-color: #ff6a5e; color: var(--black); }
+        .button:disabled { cursor: not-allowed; opacity: 0.42; }
+
+        .icon-button {
+            display: inline-grid;
+            width: 3rem;
+            height: 3rem;
+            place-items: center;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            background: var(--black);
+            color: var(--accent);
+            cursor: pointer;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+        .icon-button:hover { background: var(--accent); color: var(--black); }
+        .icon-button svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+        .loader {
+            position: fixed;
+            z-index: 1500;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: var(--black);
+            transition: opacity 500ms ease, visibility 500ms ease;
+        }
+
+        .loader.is-done { opacity: 0; visibility: hidden; }
+        .loader-line { width: 6rem; height: 0.2rem; overflow: hidden; background: rgba(231, 51, 36, 0.2); }
+        .loader-line::after {
+            content: "";
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            animation: loader 800ms var(--ease-expo) both;
+            transform-origin: left;
+        }
+
+        @keyframes loader { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+        .site-nav {
+            position: absolute;
+            z-index: 20;
+            top: 0;
+            left: 0;
+            display: grid;
+            width: 100%;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: max(1.25rem, env(safe-area-inset-top)) var(--gutter) 1.25rem;
+        }
+
+        .site-nav__links {
+            display: flex;
+            grid-column: 2;
+            gap: clamp(1.4rem, 4vw, 4rem);
+            align-items: center;
+        }
+
+        .nav-link {
+            position: relative;
+            display: inline-flex;
+            min-height: 2.75rem;
+            padding: 0.75rem 0;
+            color: var(--accent);
+            font: 700 clamp(0.7rem, 1vw, 0.86rem)/1 var(--header);
+            letter-spacing: 0.16em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            right: 50%;
+            bottom: 0.4rem;
+            left: 50%;
+            height: 2px;
+            background: currentColor;
+            transition: left 220ms ease, right 220ms ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link:focus-visible::after { right: 0; left: 0; }
+
+        .site-nav__admin { grid-column: 3; justify-self: end; }
+
+        .hero {
+            position: relative;
+            display: grid;
+            min-height: 100svh;
+            overflow: hidden;
+            place-items: end center;
+            padding: 7rem var(--gutter) 0;
+        }
+
+        .hero__composition {
+            position: relative;
+            display: grid;
+            width: min(100%, 94rem);
+            height: min(78svh, 57rem);
+            grid-template-columns: minmax(18rem, 0.88fr) minmax(30rem, 1.12fr);
+            align-items: end;
+        }
+
+        .hero__portrait-wrap { position: relative; z-index: 1; height: 100%; }
+        .hero__portrait {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: right bottom;
+            animation: portrait-in 1100ms 150ms var(--ease-expo) both;
+            filter: saturate(1.02) contrast(1.02);
+        }
+
+        .hero__name {
+            position: relative;
+            z-index: 2;
+            margin: 0 0 clamp(1rem, 3vh, 3rem) -2vw;
+            color: var(--accent);
+            font: 800 clamp(5.4rem, 10.4vw, 12rem)/0.72 var(--display);
+            letter-spacing: -0.075em;
+            text-transform: uppercase;
+        }
+
+        .hero__name span {
+            display: block;
+            animation: name-in 1050ms var(--ease-expo) both;
+        }
+
+        .hero__name span:nth-child(1) { animation-delay: 680ms; }
+        .hero__name span:nth-child(2) { animation-delay: 800ms; }
+        .hero__name span:nth-child(3) { animation-delay: 920ms; }
+
+        @keyframes portrait-in {
+            from { opacity: 0; filter: blur(1.5rem) saturate(1.02); transform: translateX(-2rem); }
+            to { opacity: 1; filter: blur(0) saturate(1.02); transform: translateX(0); }
+        }
+
+        @keyframes name-in {
+            from { opacity: 0; transform: translateX(3.5rem); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .section-shell { width: min(100%, var(--content)); margin-inline: auto; }
+
+        .featured-section {
+            position: relative;
+            padding: clamp(5rem, 10vw, 10rem) var(--gutter) clamp(5rem, 8vw, 8rem);
+            border-top: 1px solid var(--line);
+        }
+
+        .section-heading {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(18rem, 34rem);
+            gap: 2rem;
+            align-items: end;
+            margin-bottom: clamp(2.5rem, 5vw, 5rem);
+        }
+
+        .section-heading h2 {
+            margin: 0.65rem 0 0;
+            color: var(--accent);
+            font: 800 clamp(3rem, 7vw, 7.8rem)/0.83 var(--display);
+            letter-spacing: -0.065em;
+            text-transform: uppercase;
+        }
+
+        .section-heading__intro {
+            max-width: 34rem;
+            margin: 0;
+            color: var(--muted);
+            font: 300 clamp(1rem, 1.4vw, 1.24rem)/1.65 var(--body);
+        }
+
+        .featured-list { display: grid; gap: clamp(1rem, 2vw, 1.7rem); }
+
+        .featured-band {
+            --band-index: 0;
+            position: relative;
+            display: grid;
+            min-height: clamp(19rem, 31vw, 31rem);
+            grid-template-columns: 5.6rem minmax(0, 1fr);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--ink);
+        }
+
+        .featured-band__rail {
+            position: relative;
+            z-index: 4;
+            display: flex;
+            border-right: 1px solid var(--line);
+            background: var(--black);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .featured-band__title {
+            margin: 0;
+            color: var(--accent);
+            font: 700 clamp(1rem, 1.6vw, 1.45rem)/1 var(--display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transform: rotate(-90deg);
+            white-space: nowrap;
+        }
+
+        .featured-band__details-button {
+            position: absolute;
+            bottom: 0.6rem;
+            left: 50%;
+            display: grid;
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 0;
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            place-items: center;
+            transform: translateX(-50%);
+        }
+
+        .featured-band__details-button::before,
+        .featured-band__details-button::after {
+            content: "";
+            position: absolute;
+            width: 0.9rem;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .featured-band__details-button::after { transform: rotate(90deg); transition: transform 180ms ease; }
+        .featured-band[data-expanded="true"] .featured-band__details-button::after { transform: rotate(0); }
+
+        .featured-band__track {
+            display: grid;
+            min-width: 0;
+            grid-auto-columns: minmax(17rem, 31vw);
+            grid-auto-flow: column;
+            gap: 0.55rem;
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+            scroll-snap-type: x proximity;
+            scrollbar-color: var(--accent) transparent;
+        }
+
+        .featured-tile {
+            position: relative;
+            min-height: 100%;
+            overflow: hidden;
+            border: 0;
+            padding: 0;
+            background: #151515;
+            cursor: pointer;
+            scroll-snap-align: start;
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path 850ms var(--ease-expo), filter 320ms ease;
+        }
+
+        .featured-band.is-visible .featured-tile {
+            clip-path: inset(0 0 0 0);
+            transition-delay: calc((var(--band-index) * 115ms) + (var(--tile-index) * 70ms));
+        }
+
+        .featured-tile::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,0.24), rgba(0,0,0,0.03) 62%, rgba(0,0,0,0.22));
+            transition: opacity 300ms ease;
+        }
+
+        .featured-tile:hover::after,
+        .featured-tile:focus-visible::after { opacity: 0.18; }
+
+        .featured-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.84;
+            filter: saturate(0.76) contrast(0.94);
+            transition: opacity 600ms var(--ease-expo), filter 600ms var(--ease-expo), transform 900ms var(--ease-expo);
+        }
+
+        .featured-tile:hover img,
+        .featured-tile:focus-visible img { opacity: 1; filter: saturate(1) contrast(1); transform: scale(1.025); }
+
+        .featured-tile__caption {
+            position: absolute;
+            z-index: 2;
+            right: 1.2rem;
+            bottom: 1rem;
+            left: 1.2rem;
+            display: flex;
+            color: var(--white);
+            font: 600 0.7rem/1.35 var(--header);
+            letter-spacing: 0.08em;
+            justify-content: space-between;
+            text-align: left;
+            text-transform: uppercase;
+            text-shadow: 0 1px 1rem rgba(0,0,0,0.95);
+        }
+
+        .featured-band__info {
+            position: absolute;
+            z-index: 3;
+            top: 0;
+            bottom: 0;
+            left: 5.6rem;
+            display: flex;
+            width: min(26rem, 37vw);
+            padding: clamp(1.4rem, 3vw, 3rem);
+            border-right: 1px solid var(--accent-line);
+            background: rgba(0, 0, 0, 0.94);
+            flex-direction: column;
+            justify-content: flex-end;
+            transform: translateX(calc(-100% - 2px));
+            transition: transform 520ms var(--ease-expo);
+        }
+
+        .featured-band:hover .featured-band__info,
+        .featured-band:focus-within .featured-band__info,
+        .featured-band[data-expanded="true"] .featured-band__info { transform: translateX(0); }
+
+        .featured-band__info h3 {
+            margin: 0.7rem 0 1rem;
+            color: var(--accent);
+            font: 700 clamp(1.8rem, 3vw, 3.6rem)/0.95 var(--display);
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+        }
+
+        .featured-band__info p:last-child {
+            margin: 0;
+            color: var(--white);
+            font: 300 clamp(0.92rem, 1.25vw, 1.08rem)/1.55 var(--body);
+        }
+
+        .featured-empty {
+            display: grid;
+            min-height: 100%;
+            padding: 2rem;
+            color: var(--muted);
+            font: 500 0.8rem/1.5 var(--header);
+            letter-spacing: 0.08em;
+            place-items: center;
+            text-transform: uppercase;
+        }
+
+        .see-all-wrap {
+            display: flex;
+            margin-top: clamp(2.5rem, 5vw, 5rem);
+            justify-content: center;
+        }
+
+        .see-all-button { min-width: min(100%, 22rem); }
+
+        .all-works {
+            padding: clamp(5rem, 10vw, 10rem) var(--gutter);
+            border-top: 1px solid var(--line);
+        }
+
+        .all-works__header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2rem;
+            align-items: end;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .all-works__header h2 {
+            margin: 0.5rem 0 0;
+            color: var(--accent);
+            font: 800 clamp(3rem, 7vw, 7rem)/0.84 var(--display);
+            letter-spacing: -0.06em;
+            text-transform: uppercase;
+        }
+
+        .filter-box {
+            margin: 2rem 0 clamp(4rem, 8vw, 7rem);
+            padding: 1rem 0 1.5rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .filter-mode {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .filter-mode button {
+            min-height: 2.75rem;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            padding: 0.6rem 0.85rem;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: 700 0.69rem/1 var(--header);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .filter-mode button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(9rem, 1fr)) auto;
+            gap: 0.9rem;
+            align-items: end;
+        }
+
+        .filter-field { display: grid; gap: 0.45rem; }
+
+        .filter-field select,
+        .filter-field input,
+        .admin-field input,
+        .admin-field select,
+        .admin-field textarea {
+            width: 100%;
+            min-height: 3rem;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            padding: 0.72rem 0.8rem;
+            background: var(--black);
+            color: var(--white);
+            outline: none;
+        }
+
+        .filter-field select:focus,
+        .filter-field input:focus,
+        .admin-field input:focus,
+        .admin-field select:focus,
+        .admin-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+        .all-works__results { display: grid; gap: clamp(5rem, 10vw, 11rem); }
+
+        .year-band {
+            display: grid;
+            grid-template-columns: clamp(5rem, 11vw, 12rem) minmax(0, 1fr);
+            gap: clamp(1rem, 4vw, 4rem);
+            opacity: 0;
+            transform: translateY(2rem);
+            transition: opacity 700ms var(--ease-expo), transform 700ms var(--ease-expo);
+        }
+
+        .year-band.is-visible { opacity: 1; transform: translateY(0); }
+
+        .year-band__label {
+            position: sticky;
+            top: 1.5rem;
+            height: fit-content;
+            margin: 0;
+            color: var(--accent);
+            font: 800 clamp(2rem, 4vw, 4.5rem)/0.9 var(--display);
+            letter-spacing: -0.05em;
+        }
+
+        .year-band__grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(2rem, 5vw, 5.5rem) clamp(1.4rem, 3.5vw, 4rem);
+        }
+
+        .art-card {
+            position: relative;
+            display: grid;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            color: var(--white);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .art-card:nth-child(even) { margin-top: clamp(2rem, 7vw, 7rem); }
+
+        .art-card__image-wrap {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 4 / 5;
+            background: var(--panel);
+        }
+
+        .art-card__image-wrap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.14);
+            transition: opacity 450ms ease;
+        }
+
+        .art-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.72;
+            filter: grayscale(1) contrast(0.88) brightness(1.08);
+            transition: opacity 650ms var(--ease-expo), filter 650ms var(--ease-expo), transform 900ms var(--ease-expo);
+        }
+
+        .art-card:hover img,
+        .art-card:focus-visible img { opacity: 1; filter: grayscale(0) contrast(1) brightness(1); transform: scale(1.018); }
+        .art-card:hover .art-card__image-wrap::after,
+        .art-card:focus-visible .art-card__image-wrap::after { opacity: 0; }
+
+        .art-card__caption {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            padding-top: 0.95rem;
+            border-top: 1px solid var(--line);
+            margin-top: 0.75rem;
+        }
+
+        .art-card__title {
+            color: var(--white);
+            font: 600 clamp(1.1rem, 1.8vw, 1.55rem)/1.1 var(--display);
+        }
+
+        .art-card__meta {
+            color: var(--accent);
+            font: 700 0.67rem/1.4 var(--header);
+            letter-spacing: 0.1em;
+            text-align: right;
+            text-transform: uppercase;
+        }
+
+        .empty-state {
+            padding: 4rem 1rem;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font: 500 0.8rem/1.6 var(--header);
+            letter-spacing: 0.1em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .bio-contact {
+            padding: clamp(6rem, 11vw, 12rem) var(--gutter);
+            border-top: 1px solid var(--line);
+        }
+
+        .bio-contact__grid {
+            display: grid;
+            width: min(100%, 78rem);
+            margin-inline: auto;
+            grid-template-columns: minmax(15rem, 0.7fr) minmax(20rem, 1.3fr);
+            gap: clamp(3rem, 9vw, 9rem);
+        }
+
+        .bio-contact h2 {
+            margin: 0.6rem 0 2rem;
+            color: var(--accent);
+            font: 800 clamp(2.8rem, 5vw, 5rem)/0.9 var(--display);
+            letter-spacing: -0.055em;
+            text-transform: uppercase;
+        }
+
+        .bio-facts { display: grid; gap: 0.65rem; margin: 0; padding: 0; color: var(--accent); list-style: none; }
+        .bio-facts li { font: 500 0.86rem/1.5 var(--header); }
+        .bio-copy { margin: 0; color: var(--white); font: 300 clamp(1.55rem, 3vw, 2.8rem)/1.23 var(--display); }
+
+        .contact-links {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: clamp(3rem, 6vw, 6rem);
+        }
+
+        .contact-card {
+            display: grid;
+            min-height: 8rem;
+            padding: 1.3rem;
+            border: 1px solid var(--line);
+            color: var(--white);
+            text-decoration: none;
+            align-content: space-between;
+            transition: border-color 180ms ease, background-color 180ms ease;
+        }
+
+        .contact-card:hover { border-color: var(--accent); background: rgba(231, 51, 36, 0.08); }
+        .contact-card strong { font: 600 clamp(1rem, 1.5vw, 1.25rem)/1.3 var(--display); overflow-wrap: anywhere; }
+
+        .site-footer {
+            display: flex;
+            padding: 2.4rem var(--gutter) max(2.4rem, env(safe-area-inset-bottom));
+            border-top: 1px solid var(--line);
+            color: var(--accent);
+            font: 700 0.68rem/1 var(--header);
+            letter-spacing: 0.1em;
+            align-items: center;
+            justify-content: space-between;
+            text-transform: uppercase;
+        }
+
+        dialog {
+            width: 100%;
+            max-width: none;
+            height: 100%;
+            max-height: none;
+            margin: 0;
+            border: 0;
+            padding: 0;
+            background: var(--black);
+            color: var(--white);
+        }
+
+        dialog::backdrop { background: rgba(0,0,0,0.92); }
+
+        .art-dialog__close { position: fixed; z-index: 5; top: max(1rem, env(safe-area-inset-top)); right: 1rem; }
+
+        .art-dialog__layout {
+            display: grid;
+            min-height: 100%;
+            grid-template-columns: minmax(0, 1.55fr) minmax(22rem, 0.75fr);
+        }
+
+        .art-dialog__image-panel {
+            display: grid;
+            min-height: 100svh;
+            padding: clamp(1rem, 3vw, 3rem);
+            background: #050505;
+            place-items: center;
+        }
+
+        .art-dialog__image-panel img { max-height: calc(100svh - 6rem); object-fit: contain; }
+
+        .art-dialog__info {
+            display: flex;
+            min-width: 0;
+            padding: clamp(5rem, 7vw, 8rem) clamp(1.5rem, 4vw, 4.5rem) 3rem;
+            border-left: 1px solid var(--line);
+            background: var(--panel);
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .art-dialog__info h3 {
+            margin: 0 0 2rem;
+            color: var(--accent);
+            font: 800 clamp(2.8rem, 5vw, 5.5rem)/0.88 var(--display);
+            letter-spacing: -0.055em;
+        }
+
+        .art-dialog__metadata { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem 2rem; }
+        .art-dialog__metadata div { padding-top: 0.8rem; border-top: 1px solid var(--line); }
+        .art-dialog__metadata dd { margin: 0.45rem 0 0; color: var(--white); font: 400 1rem/1.45 var(--body); }
+        .art-dialog__description { margin: 2rem 0 0; color: #ded9d3; font: 300 1rem/1.7 var(--body); }
+        .art-dialog__fullscreen { margin-top: 2rem; align-self: flex-start; }
+
+        .login-dialog { width: min(calc(100% - 2rem), 30rem); height: auto; margin: auto; border: 1px solid var(--line); background: var(--panel); }
+        .login-dialog__inner { position: relative; padding: clamp(1.5rem, 5vw, 3rem); }
+        .login-dialog h2 { margin: 0.6rem 0 0.8rem; color: var(--accent); font: 800 2.4rem/0.95 var(--display); text-transform: uppercase; }
+        .login-dialog__intro { margin: 0 0 2rem; color: var(--muted); font: 300 0.92rem/1.6 var(--body); }
+        .login-dialog__close { position: absolute; top: 0.75rem; right: 0.75rem; }
+
+        .admin-field { display: grid; gap: 0.45rem; min-width: 0; }
+        .admin-field textarea { min-height: 8rem; resize: vertical; }
+        .admin-field small { color: var(--muted); font: 400 0.74rem/1.45 var(--body); }
+        .admin-form-stack { display: grid; gap: 1rem; }
+        .form-error { min-height: 1.2rem; margin: 0.8rem 0; color: #ff8d84; font: 500 0.78rem/1.5 var(--body); }
+
+        .admin-shell {
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            overflow-y: auto;
+            background: var(--black);
+        }
+
+        .admin-status {
+            position: sticky;
+            z-index: 5;
+            top: 0;
+            display: flex;
+            min-height: 2.65rem;
+            padding: 0.6rem var(--gutter);
+            background: var(--accent);
+            color: var(--black);
+            font: 800 0.72rem/1.2 var(--header);
+            letter-spacing: 0.03em;
+            align-items: center;
+            justify-content: space-between;
+            text-transform: uppercase;
+        }
+
+        .admin-status button { min-width: 3rem; min-height: 2rem; border: 0; background: transparent; color: var(--black); cursor: pointer; font-weight: 800; }
+
+        .admin-layout { display: grid; min-height: calc(100svh - 2.65rem); grid-template-columns: 15rem minmax(0, 1fr); }
+
+        .admin-sidebar {
+            position: sticky;
+            top: 2.65rem;
+            height: calc(100svh - 2.65rem);
+            padding: 2rem 1rem;
+            border-right: 1px solid var(--line);
+            background: var(--ink);
+        }
+
+        .admin-sidebar h1 { margin: 0 0 2.4rem; color: var(--accent); font: 800 2rem/0.9 var(--display); letter-spacing: -0.05em; text-transform: uppercase; }
+        .admin-nav { display: grid; gap: 0.35rem; }
+        .admin-nav button {
+            min-height: 3rem;
+            border: 0;
+            border-left: 2px solid transparent;
+            padding: 0.85rem 1rem;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: 700 0.72rem/1.2 var(--header);
+            letter-spacing: 0.1em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .admin-nav button[aria-selected="true"] { border-color: var(--accent); background: rgba(231,51,36,0.08); color: var(--accent); }
+
+        .admin-main { width: min(100%, 92rem); padding: clamp(2rem, 4vw, 4.5rem); }
+        .admin-panel__header { display: flex; gap: 1.5rem; margin-bottom: 2.5rem; align-items: end; justify-content: space-between; }
+        .admin-panel__header h2 { margin: 0.45rem 0 0; color: var(--accent); font: 800 clamp(2.6rem, 6vw, 5.5rem)/0.86 var(--display); letter-spacing: -0.06em; text-transform: uppercase; }
+        .admin-panel__header p:last-child { max-width: 31rem; margin: 0; color: var(--muted); font: 300 0.92rem/1.55 var(--body); }
+
+        .admin-card { padding: clamp(1.2rem, 2.5vw, 2rem); border: 1px solid var(--line); background: var(--ink); }
+        .admin-card + .admin-card { margin-top: 1.25rem; }
+        .admin-card h3 { margin: 0 0 1.25rem; color: var(--accent); font: 700 1rem/1.3 var(--header); letter-spacing: 0.09em; text-transform: uppercase; }
+        .admin-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+        .span-12 { grid-column: span 12; }
+        .span-8 { grid-column: span 8; }
+        .span-6 { grid-column: span 6; }
+        .span-4 { grid-column: span 4; }
+        .span-3 { grid-column: span 3; }
+        .span-2 { grid-column: span 2; }
+
+        .admin-actions { display: flex; gap: 0.7rem; margin-top: 1.25rem; flex-wrap: wrap; }
+        .admin-search { width: min(100%, 22rem); }
+
+        .admin-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); gap: 1.2rem; align-items: start; }
+        .image-preview { display: grid; min-height: 20rem; border: 1px solid var(--line); background: var(--panel); place-items: center; overflow: hidden; }
+        .image-preview img { width: 100%; height: 100%; max-height: 34rem; object-fit: contain; }
+        .image-preview__empty { padding: 2rem; color: var(--muted); font: 500 0.72rem/1.5 var(--header); letter-spacing: 0.1em; text-align: center; text-transform: uppercase; }
+
+        .admin-works-list { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+        .admin-work-row { display: grid; grid-template-columns: 4.5rem minmax(0,1fr) auto; gap: 1rem; min-height: 5rem; padding: 0.6rem; border: 1px solid var(--line); align-items: center; }
+        .admin-work-row img { width: 4.5rem; height: 4.5rem; object-fit: cover; filter: grayscale(1); }
+        .admin-work-row h4 { margin: 0 0 0.25rem; color: var(--white); font: 600 1rem/1.2 var(--display); }
+        .admin-work-row p { margin: 0; color: var(--muted); font: 500 0.69rem/1.4 var(--header); letter-spacing: 0.08em; text-transform: uppercase; }
+        .admin-work-row__actions { display: flex; gap: 0.5rem; }
+        .admin-work-row__actions .button { min-height: 2.65rem; padding: 0.65rem 0.75rem; }
+
+        .band-editors { display: grid; gap: 1rem; }
+        .band-editor { display: grid; grid-template-columns: minmax(15rem, 0.75fr) minmax(18rem, 1.25fr); gap: 1.5rem; }
+        .band-editor__number { color: var(--accent); font: 800 clamp(3rem, 6vw, 6rem)/0.8 var(--display); letter-spacing: -0.06em; }
+        .work-picker { max-height: 25rem; overflow: auto; border: 1px solid var(--line); }
+        .work-picker label { display: grid; min-height: 3.4rem; grid-template-columns: auto 3rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem; border-bottom: 1px solid var(--line); cursor: pointer; align-items: center; }
+        .work-picker label:last-child { border-bottom: 0; }
+        .work-picker label:hover { background: rgba(231,51,36,0.07); }
+        .work-picker input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+        .work-picker img { width: 3rem; height: 3rem; object-fit: cover; }
+        .work-picker span { font: 500 0.83rem/1.3 var(--body); }
+        .picker-count { margin: 0.7rem 0 0; color: var(--muted); font: 500 0.72rem/1.4 var(--header); letter-spacing: 0.08em; text-transform: uppercase; }
+
+        .admin-live { position: fixed; z-index: 1100; right: 1rem; bottom: 1rem; max-width: 25rem; padding: 0.9rem 1.1rem; border: 1px solid var(--accent); background: var(--panel); color: var(--white); font: 500 0.82rem/1.45 var(--body); }
+
+        @media (max-width: 64rem) {
+            .hero__composition { grid-template-columns: 0.85fr 1.15fr; }
+            .featured-band { grid-template-columns: 4.5rem minmax(0,1fr); }
+            .featured-band__info { left: 4.5rem; }
+            .filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .filter-row .button { grid-column: 1 / -1; justify-self: start; }
+            .admin-workspace, .band-editor { grid-template-columns: 1fr; }
+            .image-preview { min-height: 14rem; }
+        }
+
+        @media (max-width: 48rem) {
+            .site-nav { grid-template-columns: 1fr auto; padding-inline: 1rem; }
+            .site-nav__links { grid-column: 1; gap: 1.25rem; }
+            .site-nav__admin { grid-column: 2; }
+            .nav-link { font-size: 0.64rem; }
+
+            .hero { padding-inline: 0; }
+            .hero__composition { width: 100%; height: min(84svh, 49rem); grid-template-columns: 1fr; }
+            .hero__portrait-wrap { position: absolute; inset: 12% -4% 0 -8%; opacity: 0.9; }
+            .hero__portrait { object-position: center bottom; }
+            .hero__name { z-index: 2; align-self: end; margin: 0 1rem 2rem; font-size: clamp(4.2rem, 20vw, 7.5rem); line-height: 0.76; }
+
+            .section-heading { grid-template-columns: 1fr; align-items: start; }
+            .section-heading h2, .all-works__header h2 { font-size: clamp(3.2rem, 15vw, 5.4rem); }
+
+            .featured-band { min-height: 0; grid-template-columns: 1fr; }
+            .featured-band__rail { min-height: 4rem; padding: 0.65rem 4.2rem 0.65rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); justify-content: flex-start; }
+            .featured-band__title { font-size: 1rem; transform: none; white-space: normal; }
+            .featured-band__details-button { top: 50%; right: 0.6rem; bottom: auto; left: auto; transform: translateY(-50%); }
+            .featured-band__track { grid-auto-columns: minmax(16rem, 80vw); min-height: 25rem; }
+            .featured-band__info {
+                position: relative;
+                top: auto;
+                bottom: auto;
+                left: auto;
+                width: 100%;
+                max-height: 0;
+                grid-row: 2;
+                overflow: hidden;
+                padding: 0 1rem;
+                border-right: 0;
+                border-bottom: 0 solid var(--accent-line);
+                transform: none;
+                transition: max-height 420ms var(--ease-expo), padding 420ms var(--ease-expo), border-width 420ms ease;
+            }
+            .featured-band:hover .featured-band__info,
+            .featured-band:focus-within .featured-band__info { max-height: 0; padding: 0 1rem; }
+            .featured-band[data-expanded="true"] .featured-band__info { max-height: 24rem; padding: 1.25rem 1rem 1.5rem; border-bottom-width: 1px; }
+            .featured-band__track { grid-row: 3; }
+
+            .all-works__header { grid-template-columns: 1fr; }
+            .all-works__header .button { justify-self: start; }
+            .filter-row { grid-template-columns: 1fr; }
+            .filter-row .button { grid-column: auto; width: 100%; }
+            .year-band { grid-template-columns: 1fr; }
+            .year-band__label { position: static; padding-bottom: 0.8rem; border-bottom: 1px solid var(--accent-line); }
+            .year-band__grid { grid-template-columns: 1fr; gap: 3.5rem; }
+            .art-card:nth-child(even) { margin-top: 0; }
+
+            .bio-contact__grid { grid-template-columns: 1fr; }
+            .contact-links { grid-template-columns: 1fr; }
+            .site-footer { gap: 1.2rem; align-items: flex-start; flex-direction: column; }
+
+            .art-dialog__layout { grid-template-columns: 1fr; }
+            .art-dialog__image-panel { min-height: 58svh; padding: 4.5rem 1rem 1rem; }
+            .art-dialog__image-panel img { max-height: 50svh; }
+            .art-dialog__info { min-height: 42svh; padding: 2.2rem 1.2rem max(3rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-left: 0; }
+
+            .admin-layout { grid-template-columns: 1fr; }
+            .admin-sidebar { position: sticky; z-index: 4; top: 2.65rem; width: 100%; height: auto; padding: 0.65rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+            .admin-sidebar h1 { display: none; }
+            .admin-nav { display: flex; min-width: max-content; }
+            .admin-nav button { border-bottom: 2px solid transparent; border-left: 0; }
+            .admin-nav button[aria-selected="true"] { border-bottom-color: var(--accent); }
+            .admin-main { padding: 2rem 1rem 5rem; }
+            .admin-panel__header { align-items: start; flex-direction: column; }
+            .admin-grid { grid-template-columns: 1fr; }
+            .span-12, .span-8, .span-6, .span-4, .span-3, .span-2 { grid-column: span 1; }
+            .admin-work-row { grid-template-columns: 3.5rem minmax(0,1fr); }
+            .admin-work-row img { width: 3.5rem; height: 3.5rem; }
+            .admin-work-row__actions { grid-column: 1 / -1; }
+            .admin-work-row__actions .button { flex: 1; }
+        }
+
+        @media (max-width: 23rem) {
+            .site-nav__links { gap: 0.8rem; }
+            .nav-link { font-size: 0.58rem; letter-spacing: 0.11em; }
+            .icon-button { width: 2.75rem; height: 2.75rem; }
+            .hero__name { font-size: 18vw; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .featured-tile { clip-path: none; }
+            .year-band { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <div class="loader" id="loader" aria-hidden="true"><div class="loader-line"></div></div>
+
+    <main id="main-content">
+        <section class="hero" id="home" aria-labelledby="artist-name">
+            <nav class="site-nav" aria-label="Primary navigation">
+                <div class="site-nav__links">
+                    <a class="nav-link" href="#gallery">Art</a>
+                    <a class="nav-link" href="#bio">Bio</a>
+                    <a class="nav-link" href="#contact">Contact</a>
+                </div>
+                <button class="icon-button site-nav__admin" id="admin-login-button" type="button" aria-label="Artist login">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="3.4"></circle><path d="m11 13 8-8m-3 0 3 3m-5-.5 2.5 2.5"></path></svg>
+                </button>
+            </nav>
+
+            <div class="hero__composition">
+                <div class="hero__portrait-wrap">
+                    <img class="hero__portrait" id="hero-portrait" src="https://res.cloudinary.com/dp3g7dyx9/image/upload/v1771098209/Sonia_red_minimalism_SVG_rxzjob.svg" alt="Graphic portrait of Sofia Sharomazova">
+                </div>
+                <h1 class="hero__name" id="artist-name"><span>Sofia</span><span>Sharo</span><span>Mazova</span></h1>
+            </div>
+        </section>
+
+        <section class="featured-section" id="gallery" aria-labelledby="featured-heading">
+            <div class="section-shell">
+                <header class="section-heading">
+                    <div>
+                        <p class="eyebrow">Curated by the artist</p>
+                        <h2 id="featured-heading">Featured works</h2>
+                    </div>
+                    <p class="section-heading__intro">Three changing selections—small exhibitions within the larger archive. Move across a band to see the work; open its note to understand the grouping.</p>
+                </header>
+
+                <div class="featured-list" id="featured-list" aria-live="polite"></div>
+
+                <div class="see-all-wrap">
+                    <button class="button button--solid see-all-button" id="see-all-button" type="button" aria-controls="all-works" aria-expanded="false">See all works</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="all-works" id="all-works" aria-labelledby="all-works-heading" hidden>
+            <div class="section-shell">
+                <header class="all-works__header">
+                    <div>
+                        <p class="eyebrow">Complete archive</p>
+                        <h2 id="all-works-heading">All works</h2>
+                    </div>
+                    <button class="button button--quiet" id="close-all-button" type="button">Return to featured</button>
+                </header>
+
+                <div class="filter-box" aria-label="Filter artworks">
+                    <div class="filter-mode" role="tablist" aria-label="Filter complexity">
+                        <button id="simple-filter-tab" type="button" role="tab" aria-selected="true" aria-controls="simple-filters">Simple</button>
+                        <button id="advanced-filter-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-filters">Advanced</button>
+                    </div>
+
+                    <div class="filter-row" id="simple-filters" role="tabpanel" aria-labelledby="simple-filter-tab">
+                        <label class="filter-field"><span class="field-label">Genre</span><select id="filter-genre"><option value="">All genres</option></select></label>
+                        <label class="filter-field"><span class="field-label">Year</span><select id="filter-year"><option value="">All years</option></select></label>
+                        <button class="button button--quiet" type="button" data-reset-filters>Reset filters</button>
+                    </div>
+
+                    <div class="filter-row" id="advanced-filters" role="tabpanel" aria-labelledby="advanced-filter-tab" hidden>
+                        <label class="filter-field"><span class="field-label">Technique</span><select id="filter-technique"><option value="">All techniques</option></select></label>
+                        <label class="filter-field"><span class="field-label">Date, to month</span><input id="filter-month" type="month"></label>
+                        <label class="filter-field"><span class="field-label">Person</span><select id="filter-person"><option value="">All people</option></select></label>
+                        <button class="button button--quiet" type="button" data-reset-filters>Reset filters</button>
+                    </div>
+                </div>
+
+                <div class="all-works__results" id="all-works-results" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="bio-contact" id="bio" aria-labelledby="bio-heading">
+            <div class="bio-contact__grid">
+                <div>
+                    <p class="eyebrow">About</p>
+                    <h2 id="bio-heading">Biography</h2>
+                    <ul class="bio-facts" id="bio-facts"></ul>
+                </div>
+                <div>
+                    <p class="bio-copy" id="bio-copy">Sofia Sharomazova is a Russian artist living and working in Oxford.</p>
+                    <div class="contact-links" id="contact">
+                        <a class="contact-card" id="commission-link" href="mailto:sofia@example.com">
+                            <span class="meta-label">Commissions</span>
+                            <strong id="commission-email">sofia@example.com</strong>
+                        </a>
+                        <a class="contact-card" id="instagram-link" href="https://www.instagram.com/sofiasharomazova.portraits/" target="_blank" rel="noopener noreferrer">
+                            <span class="meta-label">Instagram</span>
+                            <strong>@sofiasharomazova.portraits</strong>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>&copy; 2026 Sofia Sharomazova</span>
+        <span>Oxford, United Kingdom</span>
+    </footer>
+
+    <dialog id="artwork-dialog" aria-labelledby="dialog-title">
+        <button class="icon-button art-dialog__close" id="artwork-dialog-close" type="button" aria-label="Close artwork details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+        </button>
+        <div class="art-dialog__layout">
+            <div class="art-dialog__image-panel"><img id="dialog-image" alt=""></div>
+            <section class="art-dialog__info">
+                <p class="eyebrow">Artwork</p>
+                <h3 id="dialog-title"></h3>
+                <dl class="art-dialog__metadata">
+                    <div><dt class="meta-label">Date</dt><dd id="dialog-date"></dd></div>
+                    <div><dt class="meta-label">Genre</dt><dd id="dialog-genre"></dd></div>
+                    <div><dt class="meta-label">Size</dt><dd id="dialog-size"></dd></div>
+                    <div><dt class="meta-label">Place</dt><dd id="dialog-place"></dd></div>
+                    <div><dt class="meta-label">Technique</dt><dd id="dialog-technique"></dd></div>
+                    <div><dt class="meta-label">People</dt><dd id="dialog-people"></dd></div>
+                </dl>
+                <p class="art-dialog__description" id="dialog-description" hidden></p>
+                <button class="button button--quiet art-dialog__fullscreen" id="fullscreen-button" type="button">View image fullscreen</button>
+            </section>
+        </div>
+    </dialog>
+
+    <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-heading">
+        <div class="login-dialog__inner">
+            <button class="icon-button login-dialog__close" id="login-dialog-close" type="button" aria-label="Close login">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+            </button>
+            <p class="eyebrow">Private back office</p>
+            <h2 id="login-heading">Artist access</h2>
+            <p class="login-dialog__intro">Sign in with the artist account managed in Firebase Authentication.</p>
+            <form class="admin-form-stack" id="login-form">
+                <label class="admin-field"><span class="field-label">Email</span><input id="login-email" name="email" type="email" autocomplete="username" required></label>
+                <label class="admin-field"><span class="field-label">Password</span><input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+                <p class="form-error" id="login-error" role="alert"></p>
+                <button class="button button--solid" id="login-submit" type="submit">Enter back office</button>
+            </form>
+        </div>
+    </dialog>
+
+    <section class="admin-shell" id="admin-shell" role="dialog" aria-modal="true" aria-label="Artist back office" hidden>
+        <div class="admin-status">
+            <span id="admin-connection-status">Editor mode active — checking cloud connection</span>
+            <button id="admin-exit" type="button">Exit</button>
+        </div>
+
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <h1>Back<br>office</h1>
+                <nav class="admin-nav" role="tablist" aria-label="Back office sections">
+                    <button type="button" role="tab" aria-selected="true" aria-controls="admin-works-panel" data-admin-tab="works">Works</button>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="admin-featured-panel" data-admin-tab="featured">Featured</button>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="admin-profile-panel" data-admin-tab="profile">Bio &amp; contact</button>
+                </nav>
+            </aside>
+
+            <div class="admin-main">
+                <section id="admin-works-panel" role="tabpanel">
+                    <header class="admin-panel__header">
+                        <div><p class="eyebrow">Collection</p><h2>Works</h2></div>
+                        <p>Add or edit work using the same fields as before, now with an image preview and clearer states.</p>
+                    </header>
+
+                    <div class="admin-workspace">
+                        <form class="admin-card" id="artwork-form">
+                            <h3 id="artwork-form-title">Add new artwork</h3>
+                            <input id="work-id" name="id" type="hidden">
+                            <div class="admin-grid">
+                                <label class="admin-field span-8"><span class="field-label">Title</span><input id="work-title" name="title" required maxlength="160"></label>
+                                <label class="admin-field span-4"><span class="field-label">Date created</span><input id="work-date" name="fullDate" type="date" required></label>
+                                <label class="admin-field span-4"><span class="field-label">Genre</span><select id="work-genre" name="genre" required><option>Portrait</option><option>Landscape</option><option>Still Life</option><option>Abstract</option><option>Sketch</option><option>Other</option></select></label>
+                                <label class="admin-field span-4"><span class="field-label">Technique</span><input id="work-medium" name="medium" list="admin-medium-list" required maxlength="160"></label>
+                                <label class="admin-field span-4"><span class="field-label">People</span><input id="work-people" name="subjects" list="admin-people-list" placeholder="Comma separated" maxlength="400"></label>
+                                <label class="admin-field span-3"><span class="field-label">Size</span><input id="work-size" name="dimensions" placeholder="100 × 80 cm" maxlength="80"></label>
+                                <label class="admin-field span-3"><span class="field-label">Place</span><input id="work-place" name="place" list="admin-place-list" required maxlength="160"></label>
+                                <label class="admin-field span-6"><span class="field-label">Image URL</span><input id="work-url" name="url" type="url" inputmode="url" required><small>Use a public HTTPS image URL, ideally with an optimized thumbnail available.</small></label>
+                                <label class="admin-field span-12"><span class="field-label">Description / notes</span><textarea id="work-description" name="description" maxlength="3000"></textarea></label>
+                            </div>
+                            <div class="admin-actions">
+                                <button class="button button--solid" id="work-submit" type="submit">Add to gallery</button>
+                                <button class="button button--quiet" id="work-cancel" type="button" hidden>Cancel edit</button>
+                            </div>
+                            <datalist id="admin-medium-list"></datalist>
+                            <datalist id="admin-people-list"></datalist>
+                            <datalist id="admin-place-list"></datalist>
+                        </form>
+
+                        <div class="image-preview" id="work-preview">
+                            <span class="image-preview__empty">Image preview appears here</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-panel__header">
+                            <div><p class="eyebrow">Existing</p><h3>Gallery works</h3></div>
+                            <label class="admin-field admin-search"><span class="field-label">Search</span><input id="admin-work-search" type="search" placeholder="Title, person, year…"></label>
+                        </div>
+                        <div class="admin-works-list" id="admin-works-list"></div>
+                    </div>
+                </section>
+
+                <section id="admin-featured-panel" role="tabpanel" hidden>
+                    <header class="admin-panel__header">
+                        <div><p class="eyebrow">Front-page curation</p><h2>Featured</h2></div>
+                        <p>Manage the three bands independently. Each can contain up to six works; the order here becomes the order on the public site.</p>
+                    </header>
+                    <div class="band-editors" id="band-editors"></div>
+                </section>
+
+                <section id="admin-profile-panel" role="tabpanel" hidden>
+                    <header class="admin-panel__header">
+                        <div><p class="eyebrow">Public information</p><h2>Bio &amp; contact</h2></div>
+                        <p>Biography, portrait, commission email, and Instagram are stored together in one Firestore settings document.</p>
+                    </header>
+                    <form class="admin-card" id="profile-form">
+                        <div class="admin-grid">
+                            <label class="admin-field span-12"><span class="field-label">Biography</span><textarea id="profile-bio" name="bio" required maxlength="3000"></textarea></label>
+                            <label class="admin-field span-6"><span class="field-label">Short facts</span><textarea id="profile-facts" name="facts" placeholder="One fact per line" maxlength="600"></textarea><small>For example: Based in Oxford, UK</small></label>
+                            <label class="admin-field span-6"><span class="field-label">Hero portrait URL</span><input id="profile-hero" name="heroPortraitUrl" type="url" required></label>
+                            <label class="admin-field span-6"><span class="field-label">Commission email</span><input id="profile-email" name="commissionEmail" type="email" required></label>
+                            <label class="admin-field span-6"><span class="field-label">Instagram URL</span><input id="profile-instagram" name="instagramUrl" type="url" required></label>
+                        </div>
+                        <div class="admin-actions"><button class="button button--solid" type="submit">Save bio &amp; contact</button></div>
+                    </form>
+                </section>
+            </div>
+        </div>
+        <div class="admin-live" id="admin-live" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <script type="module">
+        /*
+         * Existing public Firebase web configuration retained for compatibility.
+         * A Firebase web API key identifies the project; it is not an admin secret.
+         * Real security is provided by Firebase Authentication + Firestore rules.
+         */
+        const firebaseConfig = {
+            apiKey: "AIzaSyBy0j3OWF7AsJBO6O9NnHW2BxToxpyJK1s",
+            authDomain: "sonia-red.firebaseapp.com",
+            projectId: "sonia-red",
+            storageBucket: "sonia-red.firebasestorage.app",
+            messagingSenderId: "531725193780",
+            appId: "1:531725193780:web:35166eb8c90f8eb190b061",
+            measurementId: "G-6HFGZ96CL7"
+        };
+
+        const DEFAULT_PROFILE = {
+            bio: "Sofia Sharomazova is a Russian artist living and working in Oxford.",
+            facts: ["Based in Oxford, UK", "Specializing in Portraiture", "Mixed Media & Oil"],
+            commissionEmail: "sofia@example.com",
+            instagramUrl: "https://www.instagram.com/sofiasharomazova.portraits/",
+            heroPortraitUrl: "https://res.cloudinary.com/dp3g7dyx9/image/upload/v1771098209/Sonia_red_minimalism_SVG_rxzjob.svg"
+        };
+
+        const DEFAULT_BAND_COPY = [
+            { id: "band-1", order: 1, title: "Recent portraits", description: "Newer portraits and close observations, brought together by the artist." },
+            { id: "band-2", order: 2, title: "Studies in line", description: "Works where line, pressure, and the speed of looking remain visible." },
+            { id: "band-3", order: 3, title: "Colour & memory", description: "A changing selection of works connected through colour, recollection, and place." }
+        ];
+
+        const MOCK_WORKS = [
+            {
+                id: "mock-aliona",
+                title: "Aliona",
+                fullDate: "2026-05-12",
+                medium: "Oil",
+                genre: "Portrait",
+                dimensions: "100 × 80 cm",
+                subjects: ["Aliona"],
+                place: "Oxford",
+                description: "A study in red, focusing on the contrast between the subject and the negative space.",
+                url: "https://res.cloudinary.com/dp3g7dyx9/image/upload/v1771096403/Aliona_2026_craylq.jpg"
+            },
+            {
+                id: "mock-nadia",
+                title: "Nadia",
+                fullDate: "2024-07-21",
+                medium: "Watercolour Crayons",
+                genre: "Portrait",
+                dimensions: "A4",
+                subjects: ["Nadia"],
+                place: "Oxford",
+                description: "",
+                url: "https://res.cloudinary.com/dp3g7dyx9/image/upload/v1771096103/Nadia_21_July_24_q8kxyt.jpg"
+            }
+        ];
+
+        const state = {
+            works: [...MOCK_WORKS],
+            bands: [],
+            profile: { ...DEFAULT_PROFILE },
+            filterMode: "simple",
+            filters: { genre: "", year: "", technique: "", month: "", person: "" },
+            cloudReady: false,
+            adminAuthorized: false,
+            authUser: null
+        };
+
+        let firebase = null;
+        let db = null;
+        let auth = null;
+        let observers = [];
+
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+        function safeHttpsUrl(value) {
+            try {
+                const parsed = new URL(String(value || ""));
+                return parsed.protocol === "https:" ? parsed.href : "";
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function safeEmail(value) {
+            const email = String(value || "").trim();
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
+        }
+
+        function normalizeWork(raw) {
+            return {
+                id: String(raw.id || ""),
+                title: String(raw.title || "Untitled"),
+                fullDate: String(raw.fullDate || ""),
+                medium: String(raw.medium || ""),
+                genre: String(raw.genre || ""),
+                dimensions: String(raw.dimensions || ""),
+                subjects: Array.isArray(raw.subjects) ? raw.subjects.map(String).filter(Boolean) : [],
+                place: String(raw.place || raw.location || ""),
+                description: String(raw.description || ""),
+                url: safeHttpsUrl(raw.url)
+            };
+        }
+
+        function sortWorks(works) {
+            return [...works].sort((a, b) => String(b.fullDate).localeCompare(String(a.fullDate)) || a.title.localeCompare(b.title));
+        }
+
+        function uniqueValues(values) {
+            return [...new Set(values.filter(Boolean).map(String))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        }
+
+        function formatDate(value) {
+            if (!/^\d{4}-\d{2}(-\d{2})?$/.test(String(value || ""))) return value || "—";
+            const [year, month, day] = value.split("-").map(Number);
+            return new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "long", ...(day ? { day: "numeric" } : {}) }).format(new Date(Date.UTC(year, month - 1, day || 1)));
+        }
+
+        function makeImage(work, eager = false) {
+            const image = document.createElement("img");
+            image.src = work.url || "";
+            image.alt = work.title;
+            image.loading = eager ? "eager" : "lazy";
+            image.decoding = "async";
+            image.referrerPolicy = "no-referrer";
+            image.addEventListener("error", () => { image.alt = `${work.title} — image unavailable`; image.classList.add("is-broken"); });
+            return image;
+        }
+
+        function derivedBands() {
+            const sorted = [...state.bands].sort((a, b) => Number(a.order) - Number(b.order));
+            return DEFAULT_BAND_COPY.map((fallback, index) => {
+                const saved = sorted.find((band) => Number(band.order) === index + 1) || {};
+                const fallbackIds = state.works.filter((_, workIndex) => workIndex % 3 === index).slice(0, 6).map((work) => work.id);
+                return {
+                    ...fallback,
+                    ...saved,
+                    id: saved.id || fallback.id,
+                    order: index + 1,
+                    workIds: Array.isArray(saved.workIds) && saved.workIds.length ? saved.workIds.slice(0, 6) : fallbackIds
+                };
+            });
+        }
+
+        function disconnectObservers() {
+            observers.forEach((observer) => observer.disconnect());
+            observers = [];
+        }
+
+        function observeReveals() {
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (reduceMotion || !("IntersectionObserver" in window)) {
+                $$(".featured-band, .year-band").forEach((element) => element.classList.add("is-visible"));
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries, instance) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        instance.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.14, rootMargin: "0px 0px -6%" });
+
+            $$(".featured-band, .year-band").forEach((element) => observer.observe(element));
+            observers.push(observer);
+        }
+
+        function renderFeatured() {
+            const list = $("#featured-list");
+            list.replaceChildren();
+            const byId = new Map(state.works.map((work) => [work.id, work]));
+
+            derivedBands().forEach((band, bandIndex) => {
+                const article = document.createElement("article");
+                article.className = "featured-band";
+                article.style.setProperty("--band-index", bandIndex);
+                article.dataset.expanded = "false";
+
+                const rail = document.createElement("div");
+                rail.className = "featured-band__rail";
+                const title = document.createElement("h3");
+                title.className = "featured-band__title";
+                title.textContent = band.title;
+                const details = document.createElement("button");
+                details.className = "featured-band__details-button";
+                details.type = "button";
+                details.setAttribute("aria-label", `Show information about ${band.title}`);
+                details.setAttribute("aria-expanded", "false");
+                details.addEventListener("click", () => {
+                    const expanded = article.dataset.expanded !== "true";
+                    article.dataset.expanded = String(expanded);
+                    details.setAttribute("aria-expanded", String(expanded));
+                });
+                rail.append(title, details);
+
+                const info = document.createElement("div");
+                info.className = "featured-band__info";
+                const infoEyebrow = document.createElement("p");
+                infoEyebrow.className = "eyebrow";
+                infoEyebrow.textContent = `Featured band ${bandIndex + 1}`;
+                const infoTitle = document.createElement("h3");
+                infoTitle.textContent = band.title;
+                const infoCopy = document.createElement("p");
+                infoCopy.textContent = band.description || "A selection curated by the artist.";
+                info.append(infoEyebrow, infoTitle, infoCopy);
+
+                const track = document.createElement("div");
+                track.className = "featured-band__track";
+                const bandWorks = band.workIds.map((id) => byId.get(id)).filter(Boolean);
+
+                if (!bandWorks.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "featured-empty";
+                    empty.textContent = "This band is ready to be curated in the back office.";
+                    track.append(empty);
+                } else {
+                    bandWorks.forEach((work, tileIndex) => {
+                        const tile = document.createElement("button");
+                        tile.type = "button";
+                        tile.className = "featured-tile";
+                        tile.style.setProperty("--tile-index", tileIndex);
+                        tile.setAttribute("aria-label", `Open ${work.title}`);
+                        tile.append(makeImage(work, bandIndex === 0 && tileIndex < 2));
+
+                        const caption = document.createElement("span");
+                        caption.className = "featured-tile__caption";
+                        const name = document.createElement("span");
+                        name.textContent = work.title;
+                        const date = document.createElement("span");
+                        date.textContent = work.fullDate.slice(0, 4);
+                        caption.append(name, date);
+                        tile.append(caption);
+                        tile.addEventListener("click", () => openArtwork(work.id));
+                        track.append(tile);
+                    });
+                }
+
+                article.append(rail, info, track);
+                list.append(article);
+            });
+        }
+
+        function renderFilterOptions() {
+            const fields = {
+                "#filter-genre": uniqueValues(state.works.map((work) => work.genre)),
+                "#filter-year": uniqueValues(state.works.map((work) => work.fullDate.slice(0, 4))).reverse(),
+                "#filter-technique": uniqueValues(state.works.map((work) => work.medium)),
+                "#filter-person": uniqueValues(state.works.flatMap((work) => work.subjects))
+            };
+
+            Object.entries(fields).forEach(([selector, values]) => {
+                const select = $(selector);
+                const current = select.value;
+                while (select.options.length > 1) select.remove(1);
+                values.forEach((value) => select.add(new Option(value, value)));
+                if (values.includes(current)) select.value = current;
+            });
+        }
+
+        function filteredWorks() {
+            const f = state.filters;
+            return state.works.filter((work) => {
+                if (state.filterMode === "simple") {
+                    return (!f.genre || work.genre === f.genre) && (!f.year || work.fullDate.startsWith(f.year));
+                }
+                return (!f.technique || work.medium === f.technique)
+                    && (!f.month || work.fullDate.startsWith(f.month))
+                    && (!f.person || work.subjects.includes(f.person));
+            });
+        }
+
+        function createArtCard(work) {
+            const card = document.createElement("button");
+            card.className = "art-card";
+            card.type = "button";
+            card.setAttribute("aria-label", `Open ${work.title}`);
+
+            const wrap = document.createElement("span");
+            wrap.className = "art-card__image-wrap";
+            wrap.append(makeImage(work));
+
+            const caption = document.createElement("span");
+            caption.className = "art-card__caption";
+            const name = document.createElement("span");
+            name.className = "art-card__title";
+            name.textContent = work.title;
+            const meta = document.createElement("span");
+            meta.className = "art-card__meta";
+            meta.textContent = [work.fullDate.slice(0, 4), work.genre].filter(Boolean).join(" · ");
+            caption.append(name, meta);
+            card.append(wrap, caption);
+            card.addEventListener("click", () => openArtwork(work.id));
+            return card;
+        }
+
+        function renderAllWorks() {
+            const container = $("#all-works-results");
+            container.replaceChildren();
+            const filtered = filteredWorks();
+
+            if (!filtered.length) {
+                const empty = document.createElement("p");
+                empty.className = "empty-state";
+                empty.textContent = "No works match this filter. Try resetting the selection.";
+                container.append(empty);
+                return;
+            }
+
+            const grouped = new Map();
+            sortWorks(filtered).forEach((work) => {
+                const year = work.fullDate.slice(0, 4) || "Undated";
+                if (!grouped.has(year)) grouped.set(year, []);
+                grouped.get(year).push(work);
+            });
+
+            grouped.forEach((works, year) => {
+                const section = document.createElement("section");
+                section.className = "year-band";
+                section.setAttribute("aria-labelledby", `year-${year}`);
+                const heading = document.createElement("h3");
+                heading.className = "year-band__label";
+                heading.id = `year-${year}`;
+                heading.textContent = year;
+                const grid = document.createElement("div");
+                grid.className = "year-band__grid";
+                works.forEach((work) => grid.append(createArtCard(work)));
+                section.append(heading, grid);
+                container.append(section);
+            });
+        }
+
+        function renderProfile() {
+            $("#bio-copy").textContent = state.profile.bio || DEFAULT_PROFILE.bio;
+            const facts = $("#bio-facts");
+            facts.replaceChildren();
+            (Array.isArray(state.profile.facts) ? state.profile.facts : DEFAULT_PROFILE.facts).filter(Boolean).forEach((fact) => {
+                const item = document.createElement("li");
+                item.textContent = fact;
+                facts.append(item);
+            });
+
+            const heroUrl = safeHttpsUrl(state.profile.heroPortraitUrl) || DEFAULT_PROFILE.heroPortraitUrl;
+            $("#hero-portrait").src = heroUrl;
+
+            const email = safeEmail(state.profile.commissionEmail) || DEFAULT_PROFILE.commissionEmail;
+            $("#commission-email").textContent = email;
+            $("#commission-link").href = `mailto:${email}`;
+
+            const instagram = safeHttpsUrl(state.profile.instagramUrl) || DEFAULT_PROFILE.instagramUrl;
+            $("#instagram-link").href = instagram;
+        }
+
+        function renderDatalists() {
+            const targets = [
+                ["#admin-medium-list", uniqueValues(state.works.map((work) => work.medium))],
+                ["#admin-people-list", uniqueValues(state.works.flatMap((work) => work.subjects))],
+                ["#admin-place-list", uniqueValues(state.works.map((work) => work.place))]
+            ];
+            targets.forEach(([selector, values]) => {
+                const list = $(selector);
+                list.replaceChildren(...values.map((value) => new Option(value, value)));
+            });
+        }
+
+        function renderPublic() {
+            disconnectObservers();
+            renderFeatured();
+            renderFilterOptions();
+            renderAllWorks();
+            renderProfile();
+            requestAnimationFrame(observeReveals);
+        }
+
+        function openArtwork(id) {
+            const work = state.works.find((item) => item.id === id);
+            if (!work) return;
+            const dialog = $("#artwork-dialog");
+            const image = $("#dialog-image");
+            image.src = work.url;
+            image.alt = work.title;
+            $("#dialog-title").textContent = work.title;
+            $("#dialog-date").textContent = formatDate(work.fullDate);
+            $("#dialog-genre").textContent = work.genre || "—";
+            $("#dialog-size").textContent = work.dimensions || "—";
+            $("#dialog-place").textContent = work.place || "—";
+            $("#dialog-technique").textContent = work.medium || "—";
+            $("#dialog-people").textContent = work.subjects.join(", ") || "—";
+            const description = $("#dialog-description");
+            description.textContent = work.description;
+            description.hidden = !work.description.trim();
+            dialog.showModal();
+            document.body.classList.add("is-locked");
+        }
+
+        function closeArtwork() {
+            $("#artwork-dialog").close();
+            document.body.classList.remove("is-locked");
+        }
+
+        function resetFilters() {
+            state.filters = { genre: "", year: "", technique: "", month: "", person: "" };
+            ["#filter-genre", "#filter-year", "#filter-technique", "#filter-month", "#filter-person"].forEach((selector) => { $(selector).value = ""; });
+            renderAllWorks();
+            disconnectObservers();
+            requestAnimationFrame(observeReveals);
+        }
+
+        function setFilterMode(mode) {
+            state.filterMode = mode;
+            const simple = mode === "simple";
+            $("#simple-filter-tab").setAttribute("aria-selected", String(simple));
+            $("#advanced-filter-tab").setAttribute("aria-selected", String(!simple));
+            $("#simple-filters").hidden = !simple;
+            $("#advanced-filters").hidden = simple;
+            resetFilters();
+        }
+
+        function notifyAdmin(message, error = false) {
+            const live = $("#admin-live");
+            live.textContent = message;
+            live.style.borderColor = error ? "#ff6a5e" : "var(--accent)";
+            live.hidden = false;
+            window.clearTimeout(notifyAdmin.timeout);
+            notifyAdmin.timeout = window.setTimeout(() => { live.hidden = true; }, 4200);
+        }
+
+        function renderAdminWorks() {
+            const list = $("#admin-works-list");
+            list.replaceChildren();
+            const queryValue = $("#admin-work-search").value.trim().toLowerCase();
+            const works = sortWorks(state.works).filter((work) => {
+                const haystack = [work.title, work.fullDate, work.genre, work.medium, work.place, ...work.subjects].join(" ").toLowerCase();
+                return !queryValue || haystack.includes(queryValue);
+            });
+
+            works.forEach((work) => {
+                const row = document.createElement("article");
+                row.className = "admin-work-row";
+                row.append(makeImage(work));
+                const copy = document.createElement("div");
+                const title = document.createElement("h4");
+                title.textContent = work.title;
+                const meta = document.createElement("p");
+                meta.textContent = [work.fullDate, work.genre, work.medium].filter(Boolean).join(" · ");
+                copy.append(title, meta);
+                const actions = document.createElement("div");
+                actions.className = "admin-work-row__actions";
+                const edit = document.createElement("button");
+                edit.className = "button button--quiet";
+                edit.type = "button";
+                edit.textContent = "Edit";
+                edit.addEventListener("click", () => editWork(work.id));
+                const remove = document.createElement("button");
+                remove.className = "button button--danger";
+                remove.type = "button";
+                remove.textContent = "Delete";
+                remove.addEventListener("click", () => deleteWork(work));
+                actions.append(edit, remove);
+                row.append(copy, actions);
+                list.append(row);
+            });
+        }
+
+        function renderWorkPreview(urlValue) {
+            const preview = $("#work-preview");
+            preview.replaceChildren();
+            const url = safeHttpsUrl(urlValue);
+            if (!url) {
+                const empty = document.createElement("span");
+                empty.className = "image-preview__empty";
+                empty.textContent = "Image preview appears here";
+                preview.append(empty);
+                return;
+            }
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = "Artwork URL preview";
+            image.addEventListener("error", () => renderWorkPreview(""));
+            preview.append(image);
+        }
+
+        function renderBandEditors() {
+            const container = $("#band-editors");
+            container.replaceChildren();
+            derivedBands().forEach((band, index) => {
+                const form = document.createElement("form");
+                form.className = "admin-card band-editor";
+                form.dataset.bandId = band.id;
+                form.dataset.order = String(index + 1);
+
+                const fields = document.createElement("div");
+                const number = document.createElement("div");
+                number.className = "band-editor__number";
+                number.textContent = String(index + 1).padStart(2, "0");
+                const titleField = document.createElement("label");
+                titleField.className = "admin-field";
+                titleField.innerHTML = '<span class="field-label">Band title</span>';
+                const titleInput = document.createElement("input");
+                titleInput.name = "title";
+                titleInput.required = true;
+                titleInput.maxLength = 100;
+                titleInput.value = band.title;
+                titleField.append(titleInput);
+                const descriptionField = document.createElement("label");
+                descriptionField.className = "admin-field";
+                descriptionField.innerHTML = '<span class="field-label">Hover / details text</span>';
+                const descriptionInput = document.createElement("textarea");
+                descriptionInput.name = "description";
+                descriptionInput.required = true;
+                descriptionInput.maxLength = 800;
+                descriptionInput.value = band.description;
+                descriptionField.append(descriptionInput);
+                const save = document.createElement("button");
+                save.className = "button button--solid";
+                save.type = "submit";
+                save.textContent = `Save band ${index + 1}`;
+                fields.append(number, titleField, descriptionField, save);
+
+                const pickerWrap = document.createElement("div");
+                const pickerLabel = document.createElement("p");
+                pickerLabel.className = "field-label";
+                pickerLabel.textContent = "Choose works (maximum 6)";
+                const picker = document.createElement("div");
+                picker.className = "work-picker";
+                const selectedIds = new Set(band.workIds);
+                sortWorks(state.works).forEach((work) => {
+                    const label = document.createElement("label");
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.name = "workIds";
+                    checkbox.value = work.id;
+                    checkbox.checked = selectedIds.has(work.id);
+                    checkbox.addEventListener("change", () => {
+                        const checked = $$('input[name="workIds"]:checked', picker);
+                        if (checked.length > 6) {
+                            checkbox.checked = false;
+                            notifyAdmin("A featured band can contain up to six works.", true);
+                        }
+                        count.textContent = `${$$('input[name="workIds"]:checked', picker).length} of 6 selected`;
+                    });
+                    label.append(checkbox, makeImage(work));
+                    const name = document.createElement("span");
+                    name.textContent = `${work.title} · ${work.fullDate.slice(0, 4)}`;
+                    label.append(name);
+                    picker.append(label);
+                });
+                const count = document.createElement("p");
+                count.className = "picker-count";
+                count.textContent = `${band.workIds.filter((id) => state.works.some((work) => work.id === id)).length} of 6 selected`;
+                pickerWrap.append(pickerLabel, picker, count);
+                form.append(fields, pickerWrap);
+                form.addEventListener("submit", saveBand);
+                container.append(form);
+            });
+        }
+
+        function renderProfileForm() {
+            $("#profile-bio").value = state.profile.bio || "";
+            $("#profile-facts").value = (state.profile.facts || []).join("\n");
+            $("#profile-hero").value = state.profile.heroPortraitUrl || "";
+            $("#profile-email").value = state.profile.commissionEmail || "";
+            $("#profile-instagram").value = state.profile.instagramUrl || "";
+        }
+
+        function renderAdmin() {
+            renderDatalists();
+            renderAdminWorks();
+            renderBandEditors();
+            renderProfileForm();
+        }
+
+        function resetWorkForm() {
+            $("#artwork-form").reset();
+            $("#work-id").value = "";
+            $("#artwork-form-title").textContent = "Add new artwork";
+            $("#work-submit").textContent = "Add to gallery";
+            $("#work-cancel").hidden = true;
+            renderWorkPreview("");
+        }
+
+        function editWork(id) {
+            const work = state.works.find((item) => item.id === id);
+            if (!work) return;
+            $("#work-id").value = work.id;
+            $("#work-title").value = work.title;
+            $("#work-date").value = work.fullDate;
+            $("#work-genre").value = [...$("#work-genre").options].some((option) => option.value === work.genre) ? work.genre : "Other";
+            $("#work-medium").value = work.medium;
+            $("#work-people").value = work.subjects.join(", ");
+            $("#work-size").value = work.dimensions;
+            $("#work-place").value = work.place;
+            $("#work-url").value = work.url;
+            $("#work-description").value = work.description;
+            $("#artwork-form-title").textContent = `Editing: ${work.title}`;
+            $("#work-submit").textContent = "Update artwork";
+            $("#work-cancel").hidden = false;
+            renderWorkPreview(work.url);
+            $("#artwork-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        async function saveWork(event) {
+            event.preventDefault();
+            if (!state.cloudReady || !state.adminAuthorized) return notifyAdmin("Secure cloud access is required before saving.", true);
+            const data = new FormData(event.currentTarget);
+            const id = String(data.get("id") || "");
+            const url = safeHttpsUrl(data.get("url"));
+            if (!url) return notifyAdmin("Please use a valid HTTPS image URL.", true);
+            const payload = {
+                title: String(data.get("title") || "").trim(),
+                fullDate: String(data.get("fullDate") || ""),
+                medium: String(data.get("medium") || "").trim(),
+                genre: String(data.get("genre") || "").trim(),
+                dimensions: String(data.get("dimensions") || "").trim(),
+                subjects: String(data.get("subjects") || "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 30),
+                place: String(data.get("place") || "").trim(),
+                url,
+                description: String(data.get("description") || "").trim(),
+                updatedAt: firebase.firestore.serverTimestamp()
+            };
+            try {
+                if (id) await firebase.firestore.updateDoc(firebase.firestore.doc(db, "artworks", id), payload);
+                else await firebase.firestore.addDoc(firebase.firestore.collection(db, "artworks"), payload);
+                notifyAdmin(id ? "Artwork updated." : "Artwork added to the gallery.");
+                resetWorkForm();
+            } catch (error) {
+                console.error(error);
+                notifyAdmin("The artwork could not be saved. Check administrator permissions.", true);
+            }
+        }
+
+        async function deleteWork(work) {
+            if (!state.cloudReady || !state.adminAuthorized) return notifyAdmin("Secure cloud access is required before deleting.", true);
+            const confirmed = window.confirm(`Delete “${work.title}” from the gallery? This cannot be undone.`);
+            if (!confirmed) return;
+            try {
+                await firebase.firestore.deleteDoc(firebase.firestore.doc(db, "artworks", work.id));
+                notifyAdmin("Artwork deleted.");
+            } catch (error) {
+                console.error(error);
+                notifyAdmin("The artwork could not be deleted.", true);
+            }
+        }
+
+        async function saveBand(event) {
+            event.preventDefault();
+            if (!state.cloudReady || !state.adminAuthorized) return notifyAdmin("Secure cloud access is required before saving.", true);
+            const form = event.currentTarget;
+            const data = new FormData(form);
+            const payload = {
+                title: String(data.get("title") || "").trim(),
+                description: String(data.get("description") || "").trim(),
+                workIds: data.getAll("workIds").map(String).slice(0, 6),
+                order: Number(form.dataset.order),
+                active: true,
+                updatedAt: firebase.firestore.serverTimestamp()
+            };
+            try {
+                await firebase.firestore.setDoc(firebase.firestore.doc(db, "featuredBands", form.dataset.bandId), payload, { merge: true });
+                notifyAdmin(`Featured band ${form.dataset.order} saved.`);
+            } catch (error) {
+                console.error(error);
+                notifyAdmin("The featured band could not be saved.", true);
+            }
+        }
+
+        async function saveProfile(event) {
+            event.preventDefault();
+            if (!state.cloudReady || !state.adminAuthorized) return notifyAdmin("Secure cloud access is required before saving.", true);
+            const data = new FormData(event.currentTarget);
+            const email = safeEmail(data.get("commissionEmail"));
+            const instagramUrl = safeHttpsUrl(data.get("instagramUrl"));
+            const heroPortraitUrl = safeHttpsUrl(data.get("heroPortraitUrl"));
+            if (!email || !instagramUrl || !heroPortraitUrl) return notifyAdmin("Check the email and HTTPS URLs before saving.", true);
+            const payload = {
+                bio: String(data.get("bio") || "").trim(),
+                facts: String(data.get("facts") || "").split("\n").map((value) => value.trim()).filter(Boolean).slice(0, 8),
+                commissionEmail: email,
+                instagramUrl,
+                heroPortraitUrl,
+                updatedAt: firebase.firestore.serverTimestamp()
+            };
+            try {
+                await firebase.firestore.setDoc(firebase.firestore.doc(db, "siteSettings", "profile"), payload, { merge: true });
+                notifyAdmin("Biography and contact details saved.");
+            } catch (error) {
+                console.error(error);
+                notifyAdmin("Profile details could not be saved.", true);
+            }
+        }
+
+        async function verifyAdministrator(user) {
+            if (!db || !user) return false;
+            try {
+                const snapshot = await firebase.firestore.getDoc(firebase.firestore.doc(db, "admins", user.uid));
+                return snapshot.exists() && snapshot.data().active !== false;
+            } catch (error) {
+                console.error(error);
+                return false;
+            }
+        }
+
+        function openAdminShell() {
+            $("#admin-shell").hidden = false;
+            $("#admin-connection-status").textContent = "Editor mode active — cloud connected";
+            $("#main-content").inert = true;
+            $(".site-footer").inert = true;
+            document.body.classList.add("is-locked");
+            renderAdmin();
+            $("[data-admin-tab='works']").focus();
+        }
+
+        async function closeAdminShell() {
+            $("#admin-shell").hidden = true;
+            $("#main-content").inert = false;
+            $(".site-footer").inert = false;
+            document.body.classList.remove("is-locked");
+            state.adminAuthorized = false;
+            if (auth && auth.currentUser) await firebase.auth.signOut(auth);
+            $("#admin-login-button").focus();
+        }
+
+        async function submitLogin(event) {
+            event.preventDefault();
+            const errorText = $("#login-error");
+            errorText.textContent = "";
+            if (!state.cloudReady || !auth) {
+                errorText.textContent = "The secure cloud connection is unavailable. Try again when online.";
+                return;
+            }
+            const submit = $("#login-submit");
+            submit.disabled = true;
+            submit.textContent = "Checking…";
+            try {
+                const credential = await firebase.auth.signInWithEmailAndPassword(auth, $("#login-email").value.trim(), $("#login-password").value);
+                const isAdmin = await verifyAdministrator(credential.user);
+                if (!isAdmin) {
+                    await firebase.auth.signOut(auth);
+                    throw new Error("This account is not allowed to edit the site.");
+                }
+                state.adminAuthorized = true;
+                state.authUser = credential.user;
+                $("#login-dialog").close();
+                openAdminShell();
+            } catch (error) {
+                console.error(error);
+                errorText.textContent = error.message === "This account is not allowed to edit the site."
+                    ? error.message
+                    : "Sign-in failed. Check the artist email and password.";
+            } finally {
+                submit.disabled = false;
+                submit.textContent = "Enter back office";
+            }
+        }
+
+        function selectAdminTab(name) {
+            $$('[data-admin-tab]').forEach((button) => button.setAttribute("aria-selected", String(button.dataset.adminTab === name)));
+            $("#admin-works-panel").hidden = name !== "works";
+            $("#admin-featured-panel").hidden = name !== "featured";
+            $("#admin-profile-panel").hidden = name !== "profile";
+        }
+
+        function subscribeToContent() {
+            const f = firebase.firestore;
+            const worksQuery = f.query(f.collection(db, "artworks"), f.orderBy("fullDate", "desc"));
+            f.onSnapshot(worksQuery, (snapshot) => {
+                state.works = snapshot.docs.map((document) => normalizeWork({ id: document.id, ...document.data() })).filter((work) => work.url);
+                renderPublic();
+                if (state.adminAuthorized) renderAdmin();
+            }, (error) => console.error("Artwork subscription failed", error));
+
+            f.onSnapshot(f.collection(db, "featuredBands"), (snapshot) => {
+                state.bands = snapshot.docs.map((document) => ({ id: document.id, ...document.data() })).filter((band) => band.active !== false);
+                renderFeatured();
+                if (state.adminAuthorized) renderBandEditors();
+                requestAnimationFrame(observeReveals);
+            }, (error) => console.warn("Featured bands are not configured yet", error));
+
+            f.onSnapshot(f.doc(db, "siteSettings", "profile"), (snapshot) => {
+                if (snapshot.exists()) state.profile = { ...DEFAULT_PROFILE, ...snapshot.data() };
+                renderProfile();
+                if (state.adminAuthorized) renderProfileForm();
+            }, (error) => console.warn("Profile settings are not configured yet", error));
+        }
+
+        async function initializeFirebase() {
+            try {
+                const [appModule, firestoreModule, authModule] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js")
+                ]);
+                firebase = { app: appModule, firestore: firestoreModule, auth: authModule };
+                const app = appModule.initializeApp(firebaseConfig);
+                db = firestoreModule.getFirestore(app);
+                auth = authModule.getAuth(app);
+                state.cloudReady = true;
+                authModule.onAuthStateChanged(auth, (user) => { state.authUser = user || null; });
+                subscribeToContent();
+            } catch (error) {
+                console.error("Firebase connection unavailable; showing local preview data.", error);
+                state.cloudReady = false;
+            }
+        }
+
+        $("#see-all-button").addEventListener("click", () => {
+            const section = $("#all-works");
+            section.hidden = false;
+            $("#see-all-button").setAttribute("aria-expanded", "true");
+            renderAllWorks();
+            requestAnimationFrame(() => { observeReveals(); section.scrollIntoView({ behavior: "smooth", block: "start" }); });
+        });
+
+        $("#close-all-button").addEventListener("click", () => {
+            $("#all-works").hidden = true;
+            $("#see-all-button").setAttribute("aria-expanded", "false");
+            $("#gallery").scrollIntoView({ behavior: "smooth", block: "start" });
+            $("#see-all-button").focus({ preventScroll: true });
+        });
+
+        $("#simple-filter-tab").addEventListener("click", () => setFilterMode("simple"));
+        $("#advanced-filter-tab").addEventListener("click", () => setFilterMode("advanced"));
+        $("#filter-genre").addEventListener("change", (event) => { state.filters.genre = event.target.value; renderAllWorks(); observeReveals(); });
+        $("#filter-year").addEventListener("change", (event) => { state.filters.year = event.target.value; renderAllWorks(); observeReveals(); });
+        $("#filter-technique").addEventListener("change", (event) => { state.filters.technique = event.target.value; renderAllWorks(); observeReveals(); });
+        $("#filter-month").addEventListener("change", (event) => { state.filters.month = event.target.value; renderAllWorks(); observeReveals(); });
+        $("#filter-person").addEventListener("change", (event) => { state.filters.person = event.target.value; renderAllWorks(); observeReveals(); });
+        $$('[data-reset-filters]').forEach((button) => button.addEventListener("click", resetFilters));
+
+        $("#artwork-dialog-close").addEventListener("click", closeArtwork);
+        $("#artwork-dialog").addEventListener("click", (event) => { if (event.target === event.currentTarget) closeArtwork(); });
+        $("#artwork-dialog").addEventListener("close", () => document.body.classList.remove("is-locked"));
+        $("#fullscreen-button").addEventListener("click", () => {
+            const image = $("#dialog-image");
+            if (image.requestFullscreen) image.requestFullscreen();
+            else if (image.webkitRequestFullscreen) image.webkitRequestFullscreen();
+        });
+
+        $("#admin-login-button").addEventListener("click", async () => {
+            if (state.authUser && await verifyAdministrator(state.authUser)) {
+                state.adminAuthorized = true;
+                openAdminShell();
+                return;
+            }
+            $("#login-dialog").showModal();
+            $("#login-email").focus();
+        });
+        $("#login-dialog-close").addEventListener("click", () => $("#login-dialog").close());
+        $("#login-form").addEventListener("submit", submitLogin);
+        $("#admin-exit").addEventListener("click", closeAdminShell);
+        $$('[data-admin-tab]').forEach((button) => button.addEventListener("click", () => selectAdminTab(button.dataset.adminTab)));
+        $("#artwork-form").addEventListener("submit", saveWork);
+        $("#work-cancel").addEventListener("click", resetWorkForm);
+        $("#work-url").addEventListener("input", (event) => renderWorkPreview(event.target.value));
+        $("#admin-work-search").addEventListener("input", renderAdminWorks);
+        $("#profile-form").addEventListener("submit", saveProfile);
+
+        renderPublic();
+        initializeFirebase();
+        window.addEventListener("load", () => window.setTimeout(() => $("#loader").classList.add("is-done"), 350));
+        if (location.hash === "#all-works") $("#see-all-button").click();
+    </script>
+</body>
+</html>
