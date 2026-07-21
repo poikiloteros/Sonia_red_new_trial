@@ -1429,6 +1429,181 @@
             .mobile-menu { transition: none !important; }
         }
     </style>
+
+    <style id="v3-motion-and-touch-refinements">
+        :root {
+            --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+            --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        /* The intro is triggered only after the loader starts clearing, so its
+           portrait, name and navigation hierarchy is actually visible. */
+        .hero__portrait,
+        .hero__name span { animation: none; }
+
+        .hero__portrait {
+            opacity: 0;
+            filter: blur(1.1rem) saturate(1.08) contrast(1.035);
+            transform: translate3d(-1.35rem, 0, 0);
+        }
+
+        .hero__name span {
+            opacity: 0;
+            transform: translate3d(2.6rem, 0, 0);
+        }
+
+        .site-nav,
+        .hero__next,
+        .mobile-chrome { opacity: 0; }
+
+        .intro-ready .hero__portrait {
+            animation: v3-portrait-in 1200ms 80ms var(--ease-out-quart) both;
+        }
+
+        .intro-ready .hero__name span {
+            animation: v3-name-in 880ms var(--ease-out-quart) both;
+        }
+
+        .intro-ready .hero__name span:nth-child(1) { animation-delay: 880ms; }
+        .intro-ready .hero__name span:nth-child(2) { animation-delay: 1010ms; }
+        .intro-ready .hero__name span:nth-child(3) { animation-delay: 1140ms; }
+
+        .intro-ready .site-nav,
+        .intro-ready .hero__next,
+        .intro-ready .mobile-chrome {
+            animation: v3-supporting-in 620ms 1740ms var(--ease-out-quart) both;
+        }
+
+        @keyframes v3-portrait-in {
+            from {
+                opacity: 0;
+                filter: blur(1.1rem) saturate(1.08) contrast(1.035);
+                transform: translate3d(-1.35rem, 0, 0);
+            }
+            to {
+                opacity: 1;
+                filter: blur(0) saturate(1.08) contrast(1.035);
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        @keyframes v3-name-in {
+            from { opacity: 0; transform: translate3d(2.6rem, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        @keyframes v3-supporting-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* A band opens a touch faster than before, but with a calmer reflow and
+           a later information fade. The vertical label yields to the open note. */
+        .featured-band {
+            transition: grid-template-columns 420ms var(--ease-out-quart), border-color 220ms ease;
+        }
+
+        .featured-band__rail {
+            opacity: 0;
+            transform: translate3d(0, 0.65rem, 0);
+            transition: opacity 620ms var(--ease-out-quart), transform 760ms var(--ease-out-quart), background-color 240ms ease;
+        }
+
+        .featured-band__title {
+            opacity: 1;
+            transition: opacity 180ms ease, transform 320ms var(--ease-out-quart);
+        }
+
+        .featured-band__info {
+            transition: opacity 180ms ease, visibility 0s linear 430ms, padding 420ms var(--ease-out-quart), border-width 420ms var(--ease-out-quart);
+        }
+
+        .featured-tile {
+            scroll-snap-stop: always;
+            transition: clip-path 1120ms var(--ease-out-quart), filter 320ms ease;
+        }
+
+        .featured-band.is-visible .featured-band__rail {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .featured-band.is-visible .featured-tile {
+            transition-delay: calc(var(--tile-index) * 105ms);
+        }
+
+        @media (hover: hover) and (min-width: 48.001rem) {
+            .featured-band:hover,
+            .featured-band[data-expanded="true"] {
+                grid-template-columns: 5.6rem clamp(18rem, 24vw, 24rem) minmax(0, 1fr);
+            }
+
+            .featured-band:hover .featured-band__rail,
+            .featured-band[data-expanded="true"] .featured-band__rail { background: #100302; }
+
+            .featured-band:hover .featured-band__title,
+            .featured-band[data-expanded="true"] .featured-band__title {
+                opacity: 0;
+                transform: rotate(-90deg) translateY(-0.35rem);
+            }
+
+            .featured-band:hover .featured-band__info,
+            .featured-band[data-expanded="true"] .featured-band__info {
+                transition-delay: 70ms, 0s, 0s, 0s;
+            }
+        }
+
+        html.is-guided-scrolling { scroll-behavior: auto !important; }
+
+        @media (max-width: 64rem) and (min-width: 48.001rem) {
+            .featured-band:hover,
+            .featured-band[data-expanded="true"] {
+                grid-template-columns: 4.5rem clamp(16rem, 29vw, 21rem) minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 48rem) {
+            .hero {
+                padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+            }
+
+            .hero__name { padding-bottom: 0.45rem; }
+            .hero__next { bottom: max(0.85rem, env(safe-area-inset-bottom)); }
+
+            .art-card.is-scroll-focus img {
+                opacity: 1;
+                filter: grayscale(0) contrast(1) brightness(1);
+                transform: scale(1.008);
+            }
+
+            .art-card.is-scroll-focus .art-card__image-wrap::after { opacity: 0; }
+
+            .art-dialog__fullscreen { display: none; }
+
+            .artwork-dialog.is-image-focus .image-focus-exit { display: none; }
+            .artwork-dialog.is-image-focus .art-dialog__image-panel {
+                min-height: 100svh;
+                padding: max(4.5rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+            }
+            .artwork-dialog.is-image-focus .art-dialog__image-panel img { height: calc(100svh - 5.25rem); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero__portrait,
+            .hero__name span,
+            .site-nav,
+            .hero__next,
+            .mobile-chrome {
+                animation: none !important;
+                opacity: 1;
+                transform: none;
+            }
+
+            .hero__portrait { filter: saturate(1.08) contrast(1.035); }
+            .featured-band__rail { opacity: 1; transform: none; }
+            .featured-tile { clip-path: none; }
+        }
+    </style>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -1782,9 +1957,13 @@
         let db = null;
         let auth = null;
         let observers = [];
+        let mobileArtFocusObserver = null;
+        let guidedScrollFrame = 0;
+        let guidedScrollToken = 0;
 
         const $ = (selector, root = document) => root.querySelector(selector);
         const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+        const isMobileView = () => window.matchMedia("(max-width: 48rem)").matches;
 
         function safeHttpsUrl(value) {
             try {
@@ -2004,6 +2183,26 @@
             const tiles = $$(".featured-tile", track);
             let currentIndex = 0;
             let ticking = false;
+            let requestedIndex = null;
+            let settleTimer = 0;
+
+            const paintIndex = (index) => {
+                currentIndex = Math.max(0, Math.min(tiles.length - 1, index));
+                tiles.forEach((tile, tileIndex) => tile.classList.toggle("is-active", tileIndex === currentIndex));
+                indexLabel.textContent = `${currentIndex + 1} / ${tiles.length}`;
+                previous.disabled = currentIndex === 0;
+                next.disabled = currentIndex === tiles.length - 1;
+            };
+
+            const snapPositions = () => {
+                const trackRect = track.getBoundingClientRect();
+                const currentScroll = track.scrollLeft;
+                const maximumScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                return tiles.map((tile) => {
+                    const relativeLeft = currentScroll + tile.getBoundingClientRect().left - trackRect.left;
+                    return Math.max(0, Math.min(maximumScroll, relativeLeft));
+                });
+            };
 
             const update = () => {
                 ticking = false;
@@ -2013,30 +2212,56 @@
                     next.disabled = true;
                     return;
                 }
-                const trackCenter = track.scrollLeft + track.clientWidth / 2;
-                currentIndex = tiles.reduce((closest, tile, tileIndex) => {
-                    const closestTile = tiles[closest];
-                    const closestDistance = Math.abs((closestTile.offsetLeft + closestTile.offsetWidth / 2) - trackCenter);
-                    const tileDistance = Math.abs((tile.offsetLeft + tile.offsetWidth / 2) - trackCenter);
+
+                if (requestedIndex !== null) {
+                    paintIndex(requestedIndex);
+                    return;
+                }
+
+                const positions = snapPositions();
+                const nearestIndex = positions.reduce((closest, position, tileIndex) => {
+                    const closestDistance = Math.abs(positions[closest] - track.scrollLeft);
+                    const tileDistance = Math.abs(position - track.scrollLeft);
                     return tileDistance < closestDistance ? tileIndex : closest;
                 }, 0);
-                tiles.forEach((tile, tileIndex) => tile.classList.toggle("is-active", tileIndex === currentIndex));
-                indexLabel.textContent = `${currentIndex + 1} / ${tiles.length}`;
-                previous.disabled = currentIndex === 0;
-                next.disabled = currentIndex === tiles.length - 1;
+                paintIndex(nearestIndex);
+            };
+
+            const settle = () => {
+                window.clearTimeout(settleTimer);
+                requestedIndex = null;
+                update();
             };
 
             const moveTo = (targetIndex) => {
                 if (!tiles.length) return;
                 const safeIndex = Math.max(0, Math.min(tiles.length - 1, targetIndex));
+                const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                const positions = snapPositions();
+                requestedIndex = safeIndex;
+                paintIndex(safeIndex);
                 track.scrollTo({
-                    left: tiles[safeIndex].offsetLeft,
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+                    left: positions[safeIndex],
+                    behavior: reduceMotion ? "auto" : "smooth"
                 });
+                if (reduceMotion) {
+                    settle();
+                } else {
+                    window.clearTimeout(settleTimer);
+                    settleTimer = window.setTimeout(settle, 720);
+                }
             };
 
             previous.addEventListener("click", () => moveTo(currentIndex - 1));
             next.addEventListener("click", () => moveTo(currentIndex + 1));
+            track.addEventListener("pointerdown", () => {
+                window.clearTimeout(settleTimer);
+                requestedIndex = null;
+            }, { passive: true });
+            track.addEventListener("wheel", () => {
+                window.clearTimeout(settleTimer);
+                requestedIndex = null;
+            }, { passive: true });
             track.addEventListener("scroll", () => {
                 if (ticking) return;
                 ticking = true;
@@ -2104,6 +2329,41 @@
             return card;
         }
 
+        function observeMobileArtworkFocus() {
+            if (mobileArtFocusObserver) mobileArtFocusObserver.disconnect();
+            mobileArtFocusObserver = null;
+
+            const cards = $$(".art-card");
+            cards.forEach((card) => card.classList.remove("is-scroll-focus"));
+            if (!cards.length || !isMobileView() || !("IntersectionObserver" in window)) return;
+
+            const centeredCards = new Set();
+            const updateFocusedCard = () => {
+                const viewportCenter = window.innerHeight / 2;
+                const closestCard = [...centeredCards].reduce((closest, card) => {
+                    if (!closest) return card;
+                    const cardCenter = card.getBoundingClientRect().top + card.getBoundingClientRect().height / 2;
+                    const closestCenter = closest.getBoundingClientRect().top + closest.getBoundingClientRect().height / 2;
+                    return Math.abs(cardCenter - viewportCenter) < Math.abs(closestCenter - viewportCenter) ? card : closest;
+                }, null);
+                cards.forEach((card) => card.classList.toggle("is-scroll-focus", card === closestCard));
+            };
+
+            mobileArtFocusObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) centeredCards.add(entry.target);
+                    else centeredCards.delete(entry.target);
+                });
+                updateFocusedCard();
+            }, {
+                root: null,
+                rootMargin: "-36% 0px -36% 0px",
+                threshold: 0.01
+            });
+
+            cards.forEach((card) => mobileArtFocusObserver.observe(card));
+        }
+
         function renderAllWorks() {
             const container = $("#all-works-results");
             container.replaceChildren();
@@ -2114,10 +2374,12 @@
                 empty.className = "empty-state";
                 empty.textContent = "No works match this filter. Try resetting the selection.";
                 container.append(empty);
+                requestAnimationFrame(observeMobileArtworkFocus);
                 return;
             }
 
             sortWorks(filtered).forEach((work) => container.append(createArtCard(work)));
+            requestAnimationFrame(observeMobileArtworkFocus);
         }
 
         function renderProfile() {
@@ -2179,10 +2441,12 @@
             const description = $("#dialog-description");
             description.textContent = work.description;
             description.hidden = !work.description.trim();
-            dialog.classList.remove("is-image-focus");
-            $("#fullscreen-button").setAttribute("aria-pressed", "false");
+            const openDirectlyFullscreen = isMobileView();
+            dialog.classList.toggle("is-image-focus", openDirectlyFullscreen);
+            $("#fullscreen-button").setAttribute("aria-pressed", String(openDirectlyFullscreen));
             dialog.showModal();
             document.body.classList.add("is-locked");
+            if (openDirectlyFullscreen) requestAnimationFrame(() => $("#artwork-dialog-close").focus());
         }
 
         function closeArtwork() {
@@ -2606,12 +2870,83 @@
             }
         }
 
+        function cancelGuidedScroll() {
+            guidedScrollToken += 1;
+            if (guidedScrollFrame) cancelAnimationFrame(guidedScrollFrame);
+            guidedScrollFrame = 0;
+            document.documentElement.classList.remove("is-guided-scrolling");
+        }
+
+        function navigateToSection(target, hash = `#${target.id}`) {
+            if (!target) return;
+            cancelGuidedScroll();
+
+            const start = window.scrollY;
+            const destination = Math.max(0, start + target.getBoundingClientRect().top);
+            const distance = destination - start;
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion || Math.abs(distance) < 2) {
+                window.scrollTo(0, destination);
+                if (hash && location.hash !== hash) history.pushState(null, "", hash);
+                return;
+            }
+
+            const viewportDistance = Math.abs(distance) / Math.max(window.innerHeight, 1);
+            const duration = Math.min(2300, Math.max(920, 760 + viewportDistance * 300));
+            const startedAt = performance.now();
+            const token = ++guidedScrollToken;
+            document.documentElement.classList.add("is-guided-scrolling");
+
+            const easeInOutCubic = (progress) => progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+            const step = (now) => {
+                if (token !== guidedScrollToken) return;
+                const progress = Math.min(1, (now - startedAt) / duration);
+                window.scrollTo(0, start + distance * easeInOutCubic(progress));
+                if (progress < 1) {
+                    guidedScrollFrame = requestAnimationFrame(step);
+                    return;
+                }
+
+                guidedScrollFrame = 0;
+                document.documentElement.classList.remove("is-guided-scrolling");
+                if (hash && location.hash !== hash) history.pushState(null, "", hash);
+            };
+
+            guidedScrollFrame = requestAnimationFrame(step);
+        }
+
+        ["wheel", "touchstart"].forEach((eventName) => {
+            window.addEventListener(eventName, cancelGuidedScroll, { passive: true });
+        });
+        window.addEventListener("keydown", (event) => {
+            if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) cancelGuidedScroll();
+        });
+
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest('a[href^="#"]');
+            if (!link || link.classList.contains("skip-link")) return;
+            const hash = link.getAttribute("href");
+            if (!hash || hash === "#") return;
+            const target = document.querySelector(hash);
+            if (!target) return;
+            event.preventDefault();
+            navigateToSection(target, hash);
+        });
+
         function showAllWorks() {
             const section = $("#all-works");
             section.hidden = false;
             $("#see-all-button").setAttribute("aria-expanded", "true");
             renderAllWorks();
-            requestAnimationFrame(() => { observeReveals(); section.scrollIntoView({ behavior: "smooth", block: "start" }); });
+            requestAnimationFrame(() => {
+                observeReveals();
+                observeMobileArtworkFocus();
+                navigateToSection(section, "#all-works");
+            });
         }
 
         $("#see-all-button").addEventListener("click", showAllWorks);
@@ -2619,7 +2954,7 @@
         $("#close-all-button").addEventListener("click", () => {
             $("#all-works").hidden = true;
             $("#see-all-button").setAttribute("aria-expanded", "false");
-            $("#gallery").scrollIntoView({ behavior: "smooth", block: "start" });
+            navigateToSection($("#gallery"), "#gallery");
             $("#see-all-button").focus({ preventScroll: true });
         });
 
@@ -2682,7 +3017,18 @@
 
         renderPublic();
         initializeFirebase();
-        window.addEventListener("load", () => window.setTimeout(() => $("#loader").classList.add("is-done"), 350));
+        const beginIntro = () => {
+            window.setTimeout(() => $("#loader").classList.add("is-done"), 280);
+            window.setTimeout(() => document.documentElement.classList.add("intro-ready"), 500);
+        };
+        if (document.readyState === "complete") beginIntro();
+        else window.addEventListener("load", beginIntro, { once: true });
+
+        let mobileFocusResizeTimer = 0;
+        window.addEventListener("resize", () => {
+            window.clearTimeout(mobileFocusResizeTimer);
+            mobileFocusResizeTimer = window.setTimeout(observeMobileArtworkFocus, 180);
+        }, { passive: true });
         if (location.hash === "#all-works") showAllWorks();
     </script>
 </body>
